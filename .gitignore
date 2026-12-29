@@ -1,7 +1,2 @@
-.env
-.terraform/
-*.tfstate
-*.tfstate.*
-.terraform.lock.hcl
-**/.ssh/
 .DS_Store
+.env

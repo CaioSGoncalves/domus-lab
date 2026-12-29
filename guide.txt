@@ -1,0 +1,3 @@
+# Remote docker config
+docker context create domus --docker "host=ssh://root@192.168.15.200"
+docker --context domus compose up -d
