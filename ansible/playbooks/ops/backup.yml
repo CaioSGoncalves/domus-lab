@@ -1,0 +1,23 @@
+---
+# Ops: backup the data (rsync) before migrations. Usage: make ops-backup DEST=/path
+- name: Data backup
+  hosts: proxmox
+  gather_facts: false
+  vars:
+    backup_src: /mnt/data
+    backup_dest: ""
+  tasks:
+    - name: destination is required
+      ansible.builtin.fail:
+        msg: "Set DEST (e.g. make ops-backup DEST=/path/to/backup)"
+      when: backup_dest == ""
+
+    - name: create destination
+      ansible.builtin.file:
+        path: "{{ backup_dest }}"
+        state: directory
+      become: true
+
+    - name: rsync data
+      ansible.builtin.command: rsync -a --delete {{ backup_src }}/ {{ backup_dest }}/
+      become: true

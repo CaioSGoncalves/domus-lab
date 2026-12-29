@@ -1,0 +1,32 @@
+---
+# Creates a least-privilege API token for Terraform under the `ansible@pam` user.
+- name: ensure proxmox user exists (from the system user)
+  ansible.builtin.command: pveum user add {{ token_user }}
+  register: pve_user
+  failed_when: pve_user.rc != 0 and 'already exists' not in pve_user.stderr
+  changed_when: pve_user.rc == 0
+  become: true
+
+- name: grant Terraform role at root scope
+  ansible.builtin.command: pveum aclmod / -user {{ token_user }} -role Terraform
+  become: true
+
+- name: list existing tokens
+  ansible.builtin.command: pveum user token list {{ token_user }} --output-format json
+  register: token_list
+  changed_when: false
+  become: true
+
+- name: create token if missing
+  ansible.builtin.command: pveum user token add {{ token_user }} {{ token_name }} --privsep 0 --output-format json
+  register: token_out
+  when: token_name not in token_list.stdout
+  become: true
+
+- name: print the secret (local step — save it to .env)
+  ansible.builtin.debug:
+    msg: |
+      PROXMOX_TOKEN_ID={{ token_user }}!{{ token_name }}
+      PROXMOX_TOKEN_SECRET={{ (token_out.stdout | from_json).value }}
+      -> paste PROXMOX_TOKEN_SECRET into .env
+  when: token_out.changed | default(false)

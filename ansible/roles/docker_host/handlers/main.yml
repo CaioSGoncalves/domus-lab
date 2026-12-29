@@ -1,0 +1,15 @@
+---
+- name: restart homepage
+  ansible.builtin.command: docker restart homepage
+
+- name: restart caddy
+  ansible.builtin.command: docker restart caddy
+
+- name: reload pihole
+  ansible.builtin.command: docker exec pihole pihole reloaddns
+
+- name: restart flixctl
+  ansible.builtin.systemd:
+    name: flixctl
+    enabled: true
+    state: restarted

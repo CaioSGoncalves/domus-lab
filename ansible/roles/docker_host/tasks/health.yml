@@ -1,0 +1,111 @@
+---
+- name: Portainer responds (HTTPS 9443)
+  ansible.builtin.uri:
+    url: "https://{{ docker_ip }}:9443/"
+    validate_certs: false
+    status_code: 200
+  register: r
+  until: r.status == 200
+  retries: "{{ health_retries }}"
+  delay: "{{ health_delay }}"
+
+- name: Homepage responds (3000)
+  ansible.builtin.uri:
+    url: "http://{{ docker_ip }}:3000/"
+    status_code: 200
+  register: r
+  until: r.status == 200
+  retries: "{{ health_retries }}"
+  delay: "{{ health_delay }}"
+
+- name: Stirling-PDF responds (8080)
+  ansible.builtin.uri:
+    url: "http://{{ docker_ip }}:8080/"
+    status_code: 200
+  register: r
+  until: r.status == 200
+  retries: "{{ health_retries }}"
+  delay: "{{ health_delay }}"
+
+- name: Jellyfin responds (8096)
+  ansible.builtin.uri:
+    url: "http://{{ docker_ip }}:8096/"
+    status_code: [200, 302]
+  register: r
+  until: r.status in [200, 302]
+  retries: "{{ health_retries }}"
+  delay: "{{ health_delay }}"
+
+- name: Radarr responds (7878)
+  ansible.builtin.uri:
+    url: "http://{{ docker_ip }}:7878/"
+    status_code: 200
+  register: r
+  until: r.status == 200
+  retries: "{{ health_retries }}"
+  delay: "{{ health_delay }}"
+
+- name: Sonarr responds (8989)
+  ansible.builtin.uri:
+    url: "http://{{ docker_ip }}:8989/"
+    status_code: 200
+  register: r
+  until: r.status == 200
+  retries: "{{ health_retries }}"
+  delay: "{{ health_delay }}"
+
+- name: Prowlarr responds (9696)
+  ansible.builtin.uri:
+    url: "http://{{ docker_ip }}:9696/"
+    status_code: 200
+  register: r
+  until: r.status == 200
+  retries: "{{ health_retries }}"
+  delay: "{{ health_delay }}"
+
+- name: Bazarr responds (6767)
+  ansible.builtin.uri:
+    url: "http://{{ docker_ip }}:6767/"
+    status_code: 200
+  register: r
+  until: r.status == 200
+  retries: "{{ health_retries }}"
+  delay: "{{ health_delay }}"
+
+- name: qBittorrent responds (8085)
+  ansible.builtin.uri:
+    url: "http://{{ docker_ip }}:8085/"
+    status_code: [200, 401]
+  register: r
+  until: r.status in [200, 401]
+  retries: "{{ health_retries }}"
+  delay: "{{ health_delay }}"
+
+- name: Caddy responds (port 80, home.lan)
+  ansible.builtin.uri:
+    url: "http://{{ docker_ip }}/"
+    headers:
+      Host: home.lan
+    status_code: 200
+  register: r
+  until: r.status == 200
+  retries: "{{ health_retries }}"
+  delay: "{{ health_delay }}"
+
+- name: Metube responds (8081)
+  ansible.builtin.uri:
+    url: "http://{{ docker_ip }}:8081/"
+    status_code: 200
+  register: r
+  until: r.status == 200
+  retries: "{{ health_retries }}"
+  delay: "{{ health_delay }}"
+
+- name: Pi-hole responds (8087)
+  ansible.builtin.uri:
+    url: "http://{{ docker_ip }}:8087/admin/"
+    status_code: [200, 302]
+  register: r
+  until: r.status in [200, 302]
+  retries: "{{ health_retries }}"
+  delay: "{{ health_delay }}"

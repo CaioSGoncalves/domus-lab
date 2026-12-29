@@ -1,0 +1,23 @@
+---
+# Bootstrap (first run): SSH access + ZFS storage + API token.
+# Connects as root. Password comes from -e ansible_password (CI) or --ask-pass (local).
+- name: Bootstrap Proxmox
+  hosts: proxmox
+  gather_facts: false
+  vars:
+    ansible_user: root
+  tasks:
+    - name: SSH access (ansible user + keys)
+      ansible.builtin.include_role:
+        name: proxmox_host
+        tasks_from: ssh.yml
+
+    - name: ZFS storage (pool hdd-pool + datasets)
+      ansible.builtin.include_role:
+        name: proxmox_host
+        tasks_from: storage.yml
+
+    - name: Terraform API token
+      ansible.builtin.include_role:
+        name: proxmox_host
+        tasks_from: token.yml

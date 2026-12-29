@@ -1,0 +1,30 @@
+---
+# Deploy (on every infra change): data bind on the CT + docker stack + health.
+# The docker LXC must exist (created by `make deploy` via terraform before this playbook).
+- name: Bind data into the docker LXC
+  hosts: proxmox
+  gather_facts: false
+  tasks:
+    - name: bind /hdd-pool -> /data
+      ansible.builtin.include_role:
+        name: proxmox_host
+        tasks_from: bind.yml
+
+- name: Deploy docker stack
+  hosts: docker
+  gather_facts: false
+  tasks:
+    - name: install docker
+      ansible.builtin.include_role:
+        name: docker_host
+        tasks_from: setup.yml
+
+    - name: bring up apps (compose + homepage + flixctl + DNS)
+      ansible.builtin.include_role:
+        name: docker_host
+        tasks_from: deploy.yml
+
+    - name: health
+      ansible.builtin.include_role:
+        name: docker_host
+        tasks_from: health.yml

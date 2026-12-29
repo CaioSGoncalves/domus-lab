@@ -1,0 +1,3 @@
+# Docker connection used by the docker widgets (server: docker).
+docker:
+  socket: /var/run/docker.sock

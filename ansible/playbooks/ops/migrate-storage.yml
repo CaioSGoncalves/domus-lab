@@ -1,0 +1,2 @@
+---
+# Storage migration (e.g. LVM -> ZFS): teardown of a legacy setup, creation of the hdd-pool and data restore. (WIP — fresh hosts get ZFS from bootstrap.)

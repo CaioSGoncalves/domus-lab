@@ -1,0 +1,14 @@
+---
+# Ops: replace a disk in the ZFS pool.
+# Usage: make ops-replace-disk DEV_OLD=sdX DEV_NEW=sdY
+- name: Replace disk
+  hosts: proxmox
+  gather_facts: false
+  vars:
+    old_device: ""
+    new_device: ""
+  tasks:
+    - name: replace disk
+      ansible.builtin.include_role:
+        name: proxmox_host
+        tasks_from: storage_replace.yml

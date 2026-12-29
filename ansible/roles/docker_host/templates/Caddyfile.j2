@@ -1,0 +1,11 @@
+{
+	auto_https off
+}
+{% for name, v in domains_conf.domains.items() %}
+{% if v.proxy is defined %}
+http://{{ name }}.lan {
+    reverse_proxy {{ v.proxy }}
+}
+
+{% endif %}
+{% endfor %}

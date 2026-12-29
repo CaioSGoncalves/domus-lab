@@ -1,0 +1,16 @@
+# Single source of truth for the *.lan domains.
+# `ip` -> DNS record (Pi-hole). `proxy` -> Caddy reverse proxy target (omit for DNS-only).
+domains:
+  home:        { ip: 192.168.15.200, proxy: homepage:3000 }
+  portainer:   { ip: 192.168.15.200, proxy: portainer:9000 }
+  stirling:    { ip: 192.168.15.200, proxy: stirling-pdf:8080 }
+  jellyfin:    { ip: 192.168.15.200, proxy: jellyfin:8096 }
+  radarr:      { ip: 192.168.15.200, proxy: radarr:7878 }
+  sonarr:      { ip: 192.168.15.200, proxy: sonarr:8989 }
+  prowlarr:    { ip: 192.168.15.200, proxy: prowlarr:9696 }
+  bazarr:      { ip: 192.168.15.200, proxy: bazarr:6767 }
+  qbittorrent: { ip: 192.168.15.200, proxy: qbittorrent:8080 }
+  pihole:      { ip: 192.168.15.200, proxy: 192.168.15.200:8087 }
+  metube:      { ip: 192.168.15.200, proxy: metube:8081 }
+  flix:        { ip: 192.168.15.200, proxy: 192.168.15.200:9191 }
+  proxmox:     { ip: 192.168.15.100 }

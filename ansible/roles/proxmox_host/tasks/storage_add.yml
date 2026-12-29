@@ -1,0 +1,16 @@
+---
+# Explicit op: add a disk to the pool as a mirror (redundancy upgrade).
+- name: confirm destructive action
+  ansible.builtin.pause:
+    prompt: "zpool attach hdd-pool {{ old_device }} {{ new_device }} (becomes mirror) - continue? [s/N]"
+  when: old_device != "" and new_device != ""
+
+- name: attach as mirror
+  ansible.builtin.command: zpool attach hdd-pool {{ old_device }} {{ new_device }}
+  become: true
+  when: old_device != "" and new_device != ""
+
+- name: fail if devices missing
+  ansible.builtin.fail:
+    msg: "Missing devices. Use: make ops-add-disk DEV_OLD=sdX DEV_NEW=sdY"
+  when: old_device == "" or new_device == ""

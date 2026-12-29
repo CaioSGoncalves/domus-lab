@@ -1,0 +1,94 @@
+---
+# Deploys the apps: compose + homepage + flixctl + local DNS records.
+- name: ensure /opt/domus directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+  loop: [/opt/domus, /opt/domus/scripts, /opt/domus/apps]
+
+- name: ensure data directories
+  ansible.builtin.file:
+    path: "/data/{{ item }}"
+    state: directory
+  loop: [apps, media, downloads]
+
+- name: write token secret for compose/homepage (/opt/domus/.env)
+  ansible.builtin.copy:
+    dest: /opt/domus/.env
+    content: "PROXMOX_TOKEN_SECRET={{ lookup('env', 'PROXMOX_TOKEN_SECRET') }}\n"
+    mode: "0600"
+
+- name: copy docker-compose.yml
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../docker-compose.yml"
+    dest: /opt/domus/docker-compose.yml
+    mode: "0644"
+
+- name: copy homepage config
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../apps/homepage/"
+    dest: /opt/domus/apps/homepage/
+  notify: restart homepage
+
+- name: copy domains config (single source)
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../apps/domains.yml"
+    dest: /opt/domus/apps/domains.yml
+    mode: "0644"
+
+- name: read domains config
+  ansible.builtin.include_vars:
+    file: "{{ playbook_dir }}/../../apps/domains.yml"
+    name: domains_conf
+
+- name: generate Caddyfile from domains
+  ansible.builtin.template:
+    src: Caddyfile.j2
+    dest: /opt/domus/apps/caddy/Caddyfile
+    mode: "0644"
+  notify: restart caddy
+
+- name: generate pihole hosts entries
+  ansible.builtin.template:
+    src: pihole-hosts.j2
+    dest: /tmp/pihole-hosts.txt
+    mode: "0644"
+
+- name: copy flixctl script
+  ansible.builtin.copy:
+    src: "{{ role_path }}/files/flixctl.py"
+    dest: /opt/domus/scripts/flixctl.py
+    mode: "0755"
+
+- name: copy flixctl unit
+  ansible.builtin.copy:
+    src: "{{ role_path }}/files/flixctl.service"
+    dest: /etc/systemd/system/flixctl.service
+  notify: restart flixctl
+
+- name: enable and start flixctl
+  ansible.builtin.systemd:
+    name: flixctl
+    enabled: true
+    state: started
+
+- name: bring up the stack
+  ansible.builtin.command: docker compose up -d
+  args:
+    chdir: /opt/domus
+
+- name: local DNS records (pihole.toml [dns].hosts) — from domains.yml, idempotent
+  ansible.builtin.shell: |
+    python3 - <<'PY'
+    import re
+    p = "/data/apps/pihole/pihole.toml"
+    entries = open("/tmp/pihole-hosts.txt").read().rstrip()
+    s = open(p).read()
+    new = re.sub(r"(?s)^(\s*hosts = \[).*?^(\s*\])", lambda m: m.group(1) + "\n" + entries + "\n" + m.group(2), s, count=1, flags=re.M)
+    if new != s:
+        open(p, "w").write(new)
+        print("CHANGED")
+    PY
+  register: dns_result
+  changed_when: "'CHANGED' in dns_result.stdout"
+  notify: reload pihole

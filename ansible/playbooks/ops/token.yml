@@ -1,0 +1,10 @@
+---
+# Ops: create the Terraform API token and print the secret (local step; CI pre-provisions it).
+- name: Generate Terraform token
+  hosts: proxmox
+  gather_facts: false
+  tasks:
+    - name: token
+      ansible.builtin.include_role:
+        name: proxmox_host
+        tasks_from: token.yml

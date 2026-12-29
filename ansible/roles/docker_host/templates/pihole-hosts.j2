@@ -1,0 +1,3 @@
+{% for name, v in domains_conf.domains.items() -%}
+    "{{ v.ip }} {{ name }}.lan"{% if not loop.last %},{% endif %}
+{% endfor %}

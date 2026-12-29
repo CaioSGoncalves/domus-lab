@@ -1,0 +1,10 @@
+---
+# Health: validate the services on the docker LXC (standalone, no deploy).
+- name: Service health
+  hosts: docker
+  gather_facts: false
+  tasks:
+    - name: health checks
+      ansible.builtin.include_role:
+        name: docker_host
+        tasks_from: health.yml
