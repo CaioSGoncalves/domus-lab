@@ -1,3 +1,5 @@
+name: domus
+
 configs:
   fb_config:
       content: |
@@ -12,7 +14,6 @@ services:
   # 0. Init permisões
   init-permissions:
     image: alpine:latest
-    container_name: init-permissions
     volumes:
       - /opt/homelab:/opt/homelab
       - /mnt/dados1:/mnt/dados1
