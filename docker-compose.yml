@@ -95,7 +95,7 @@ services:
       - /opt/homelab/homarr/icons:/app/public/icons
       - /opt/homelab/homarr/data:/data
     ports:
-      - "3000:7575"
+      - "80:7575"
     restart: unless-stopped
 
   # 6. Cliente Web para os dados HDD/Samba

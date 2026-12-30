@@ -40,3 +40,14 @@ pct exec $CT_ID -- bash -c "
   apt install -y docker docker-compose && \
   usermod -aG docker $USER && newgrp docker
 "
+
+# 4. Configura Tailscale
+grep -q 'c 10:200 rwm' /etc/pve/lxc/101.conf || echo 'lxc.cgroup2.devices.allow: c 10:200 rwm' >> /etc/pve/lxc/101.conf
+grep -q '/dev/net/tun' /etc/pve/lxc/101.conf || echo 'lxc.mount.entry: /dev/net/tun dev/net/tun none bind,create=file' >> /etc/pve/lxc/101.conf
+pct exec 101 -- test -c /dev/net/tun || { pct reboot 101 && sleep 10; }
+pct exec 101 -- sh -c "curl -fsSL https://tailscale.com/install.sh | sh && tailscale up"
+
+# 5. IP Foward + Rota no Tailscale
+pct exec $CT_ID -- bash -c "grep -q 'net.ipv4.ip_forward = 1' /etc/sysctl.conf || echo 'net.ipv4.ip_forward = 1' >> /etc/sysctl.conf"
+pct exec $CT_ID -- bash -c "sysctl -p"
+pct exec $CT_ID -- bash -c "tailscale up --advertise-routes=192.168.15.200/32"
