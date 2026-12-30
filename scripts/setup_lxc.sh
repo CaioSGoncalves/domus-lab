@@ -34,7 +34,7 @@ sleep 5
 pct exec $CT_ID passwd
 pct exec $CT_ID -- bash -c "
   apt update && apt upgrade -y && \
-  apt install -y curl git ca-certificates nano openssh-server && \
+  apt install -y curl git ca-certificates nano openssh-server rsync && \
   sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config && \
   (systemctl restart ssh.socket ssh.service) && \
   apt install -y docker docker-compose && \

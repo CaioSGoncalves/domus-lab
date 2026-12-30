@@ -1,15 +1,5 @@
 name: domus
 
-configs:
-  fb_config:
-      content: |
-        server:
-          database:
-            path: "/home/filebrowser/data/database.sqlite"
-          sources:
-            - path: "/folder"
-              name: "Dados"
-
 services:
   # 0. Init permisões
   init-permissions:
@@ -111,9 +101,20 @@ services:
     volumes:
       - /mnt/dados1:/folder
       - /opt/homelab/filebrowser:/home/filebrowser/data
-    configs:
-      - source: fb_config
-        target: /home/filebrowser/data/config.yaml
+      - /opt/homelab/configs/filebrowser.yaml:/home/filebrowser/data/config.yaml:ro
     ports:
       - "8334:80"
+    restart: unless-stopped
+
+  # 7. Botão Visual para Backup e Ejeção do HD Externo
+  olivetin:
+    image: jamesread/olivetin:latest
+    container_name: olivetin
+    privileged: true
+    volumes:
+      - /mnt/dados1:/mnt/dados1:ro
+      - /mnt:/mnt:rshared
+      - /opt/homelab/configs/olivetin.yaml:/config/config.yaml:ro
+    ports:
+      - "1337:1337"
     restart: unless-stopped

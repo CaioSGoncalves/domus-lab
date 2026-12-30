@@ -1,0 +1,14 @@
+actions:
+  - title: "Sincronizar e Ejetar HD da Família"
+    icon: "💾"
+    shell: >
+      if ! mountpoint -q /mnt/hd_familia && ! ls /mnt/hd_familia >/dev/null 2>&1; then
+        echo "ERRO: HD Externo não encontrado! Verifique se o cabo USB está bem conectado." && exit 1;
+      fi &&
+      echo "Iniciando cópia das fotos novas..." &&
+      rsync -av --modify-window=2 /mnt/dados1/immich/library/ /mnt/hd_familia/Fotos_Familia/ &&
+      sync &&
+      umount /mnt/hd_familia &&
+      echo "SUCESSO! Cópia concluída e HD desmontado. Já pode puxar o cabo USB!"
+    timeout: 3600
+    popupOnStart: execution-dialog-stdout-only

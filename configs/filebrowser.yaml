@@ -1,0 +1,6 @@
+server:
+  database:
+    path: "/home/filebrowser/data/database.sqlite"
+  sources:
+    - path: "/folder"
+      name: "Dados"
