@@ -1,6 +1,8 @@
 # Setup lxc container
 ssh usuario@host 'sh -s' < scripts/setup_lxc.sh
 
+# Deploy
+sh deploy.sh
 
 # Remote docker config
 docker context create domus --docker "host=ssh://root@192.168.15.200"

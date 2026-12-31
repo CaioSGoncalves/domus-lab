@@ -4,3 +4,12 @@ server:
   sources:
     - path: "/folder"
       name: "Dados"
+auth:
+  methods:
+    noauth: true
+    password:
+      enabled: false
+    proxy:
+      enabled: true
+      header: "Remote-User"
+      createUser: true

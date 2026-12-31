@@ -1,0 +1,86 @@
+# 1. Tela de Login Único (SSO)
+http://auth.domus.lan {
+	reverse_proxy tinyauth:3000
+}
+
+# 2. Painel Principal (Homarr) - Acessível para admin, user e guest
+http://domus.lan {
+	forward_auth tinyauth:3000 {
+		uri /api/auth/caddy
+		copy_headers Remote-User
+	}
+	reverse_proxy homarr:7575
+}
+
+# 3. FileBrowser Quantum - Apenas admin e user
+http://arquivos.domus.lan {
+	forward_auth tinyauth:3000 {
+		uri /api/auth/caddy
+		copy_headers Remote-User
+	}
+	@negado not header Remote-User admin familia
+	respond @negado "Acesso negado para o seu perfil." 403
+	reverse_proxy filebrowser:80
+}
+
+# 4. MeTube - admin, user e guest
+http://metube.domus.lan {
+	forward_auth tinyauth:3000 {
+		uri /api/auth/caddy
+		copy_headers Remote-User
+	}
+	reverse_proxy metube:8081
+}
+
+# 5. Stirling-PDF
+http://pdf.domus.lan {
+	forward_auth tinyauth:3000 {
+		uri /api/auth/caddy
+		copy_headers Remote-User
+	}
+	reverse_proxy stirling-pdf:8080
+}
+
+# 6. Firefox Isolado
+http://firefox.domus.lan {
+	forward_auth tinyauth:3000 {
+		uri /api/auth/caddy
+		copy_headers Remote-User
+	}
+	@negado not header Remote-User admin familia
+	respond @negado "Acesso negado para o seu perfil." 403
+	reverse_proxy firefox:5800
+}
+
+# 7. Operação (OliveTin)
+http://operacao.domus.lan {
+	forward_auth tinyauth:3000 {
+		uri /api/auth/caddy
+		copy_headers Remote-User
+	}
+	@negado not header Remote-User admin familia
+	respond @negado "Acesso negado para o seu perfil." 403
+	reverse_proxy olivetin:1337
+}
+
+# 8. Syncthing
+http://sync.domus.lan {
+	forward_auth tinyauth:3000 {
+		uri /api/auth/caddy
+		copy_headers Remote-User
+	}
+	@negado not header Remote-User admin
+	respond @negado "Acesso negado: exclusivo para administrador." 403
+	reverse_proxy syncthing:8384
+}
+
+# 9. Painel DNS (AdGuard Home)
+http://dns.domus.lan {
+	forward_auth tinyauth:3000 {
+		uri /api/auth/caddy
+		copy_headers Remote-User
+	}
+	@negado not header Remote-User admin
+	respond @negado "Acesso negado: exclusivo para administrador." 403
+	reverse_proxy adguardhome:3000
+}

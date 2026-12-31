@@ -1,18 +1,62 @@
 name: domus
 
 services:
-  # 0. Init permisões
+  # 0. Init permissões
   init-permissions:
     image: alpine:latest
     volumes:
       - /opt/homelab:/opt/homelab
       - /mnt/dados1:/mnt/dados1
     command: >
-      sh -c "mkdir -p /opt/homelab/filebrowser &&
+      sh -c "mkdir -p /opt/homelab/filebrowser /opt/homelab/adguard/conf &&
+      cp -n /opt/homelab/configs/AdGuardHome.yaml /opt/homelab/adguard/conf/AdGuardHome.yaml &&
       chown -R ${PUID}:${PGID} /opt/homelab/filebrowser /mnt/dados1"
     restart: "no"
 
-  # 1. Compartilhamento Samba
+  # 1. Proxy Reverso Único (Porta 80)
+  caddy:
+    image: caddy:alpine
+    container_name: caddy
+    depends_on: &init
+      init-permissions:
+        condition: service_completed_successfully
+    ports:
+      - "80:80"
+    volumes:
+      - /opt/homelab/configs/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    restart: unless-stopped
+
+  # 2. SSO Leve (admin, user, guest)
+  tinyauth:
+    image: ghcr.io/steveiliop56/tinyauth:v3
+    container_name: tinyauth
+    environment:
+      - SECRET=${TINYAUTH_SECRET}
+      - APP_URL=http://auth.domus.lan
+      - COOKIE_SECURE=false
+      - USERS=${TINYAUTH_USERS}
+      # Provedor OIDC integrado para Homarr e Stirling-PDF
+      - OAUTH_WHITELIST=
+      - TINYAUTH_OIDC_ENABLED=true
+      - TINYAUTH_OIDC_CLIENTS=homarr:SegredoHomarr123:http://domus.lan
+    restart: unless-stopped
+
+  # 3. DNS Local + Bloqueador de Anúncios
+  adguardhome:
+    image: adguard/adguardhome:latest
+    container_name: adguardhome
+    depends_on: *init
+    volumes:
+      - /opt/homelab/adguard/work:/opt/adguardhome/work
+      - /opt/homelab/adguard/conf:/opt/adguardhome/conf
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "3001:3000"
+    restart: unless-stopped
+
+  # 4. Compartilhamento Samba (Mantém porta 445 para PS3 / Finder)
   samba:
     image: dockurr/samba
     container_name: samba
@@ -29,7 +73,7 @@ services:
       - "445:445"
     restart: unless-stopped
 
-  # 2. Navegador Firefox Isolado (downloads caem direto para o HDD/Samba)
+  # 5. Navegador Firefox Isolado
   firefox:
     image: jlesage/firefox:latest
     container_name: firefox
@@ -41,28 +85,24 @@ services:
     volumes:
       - /opt/homelab/firefox:/config:rw
       - /mnt/dados1/downloads/firefox:/config/Downloads:rw
-    ports:
-      - "5800:5800"
     shm_size: "1gb"
     restart: unless-stopped
 
-  # 3. Suíte PDF Local
+  # 6. Suíte PDF Local
   stirling-pdf:
     image: stirlingtools/stirling-pdf:latest
     container_name: stirling-pdf
     environment:
-      - DOCKER_ENABLE_SECURITY=false
+      - SECURITY_ENABLELOGIN=false
       - LANGS=pt_BR
     volumes:
       - /opt/homelab/stirling/trainingData:/usr/share/tessdata
       - /opt/homelab/stirling/extraConfigs:/configs
-    ports:
-      - "8081:8080"
     restart: unless-stopped
 
-  # 4. MeTube (downloads caem direto para o HDD/Samba)
+  # 7. MeTube
   metube:
-    image: ghcr.io/alexta69/metube:latest
+    image: ghcr.io/alexta69/metube:2026.12.25
     container_name: metube
     environment:
       - USER_ID=${PUID}
@@ -71,42 +111,39 @@ services:
       - DEFAULT_THEME=dark
     volumes:
       - /mnt/dados1/downloads/metube:/downloads
-    ports:
-      - "8082:8081"
     restart: unless-stopped
 
-  # 5. Home - Página Inicial Visual
+  # 8. Home - Página Inicial Visual (Homarr)
   homarr:
-    image: ghcr.io/ajnart/homarr:latest
+    image: ghcr.io/ajnart/homarr:0.16.1
     container_name: homarr
+    environment:
+      - AUTH_PROVIDER=oidc,credentials
+      - AUTH_OIDC_CLIENT_ID=homarr
+      - AUTH_OIDC_CLIENT_SECRET=SegredoHomarr123
+      - AUTH_OIDC_URI=http://domus.lan
+      - AUTH_OIDC_CLIENT_NAME=Domus SSO
+      - AUTH_OIDC_AUTO_LOGIN=true
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /opt/homelab/homarr/configs:/app/data/configs
       - /opt/homelab/homarr/icons:/app/public/icons
       - /opt/homelab/homarr/data:/data
-    ports:
-      - "80:7575"
     restart: unless-stopped
 
-  # 6. Cliente Web para os dados HDD/Samba
+  # 9. Cliente Web para os dados HDD/Samba
   filebrowser:
-    image: ghcr.io/gtsteffaniak/filebrowser:stable
+    image: ghcr.io/gtsteffaniak/filebrowser:2-beta-2
     container_name: filebrowser
-    depends_on:
-      init-permissions:
-        condition: service_completed_successfully
+    depends_on: *init
     user: "${PUID}:${PGID}"
-    environment:
-      - FILEBROWSER_ADMIN_PASSWORD=${SAMBA_PASS}
     volumes:
       - /mnt/dados1:/folder
       - /opt/homelab/filebrowser:/home/filebrowser/data
       - /opt/homelab/configs/filebrowser.yaml:/home/filebrowser/data/config.yaml:ro
-    ports:
-      - "8334:80"
     restart: unless-stopped
 
-  # 7. Botão Visual para Backup e Ejeção do HD Externo
+  # 10. Botões de operação (ex: Backup e Ejeção do HD Externo)
   olivetin:
     image: jamesread/olivetin:latest
     container_name: olivetin
@@ -115,6 +152,24 @@ services:
       - /mnt/dados1:/mnt/dados1:ro
       - /mnt:/mnt:rshared
       - /opt/homelab/configs/olivetin.yaml:/config/config.yaml:ro
-    ports:
-      - "1337:1337"
     restart: unless-stopped
+
+  # 11. Sincronização Automática com o Servidor do Sogro
+  # syncthing:
+  #   image: lscr.io/linuxserver/syncthing:latest
+  #   container_name: syncthing
+  #   depends_on: *init
+  #   environment:
+  #     - PUID=${PUID}
+  #     - PGID=${PGID}
+  #     - TZ=${TZ}
+  #   volumes:
+  #     - /opt/homelab/syncthing:/config
+  #     - /mnt/dados1:/dados
+  #   ports:
+  #     - "22000:22000/tcp"
+  #     - "22000:22000/udp"
+  #   restart: unless-stopped
+
+volumes:
+  caddy_data:
