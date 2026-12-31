@@ -1,0 +1,16 @@
+title: Domus Lab
+favicon: https://jsdelivr.net
+theme: dark
+color: slate
+headerStyle: boxedWidgets
+target: _blank
+statusStyle: "dot"
+hideVersion: true
+
+layout:
+  Uso Diário:
+    style: row
+    columns: 2
+  Operação & Infra:
+    style: row
+    columns: 2

@@ -1,0 +1,9 @@
+- Sessão & Rede:
+    - Trocar Usuário / Sair:
+        - icon: mdi-logout
+          href: http://192.168.15.200/sair
+          description: Digite qualquer letra no aviso, aperte Enter e clique em Cancelar
+    - Pasta Rede (Mac Finder):
+        - icon: mdi-folder-network
+          href: smb://192.168.15.200
+          description: Abrir compartilhamento Samba

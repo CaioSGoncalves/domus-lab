@@ -21,8 +21,15 @@
 
 # 1. Homarr (Painel Principal - Porta 80)
 :80 {
-	import auth_todos
-	reverse_proxy homarr:7575
+    handle /sair* {
+		header WWW-Authenticate `Basic realm="Restricted"`
+		header Content-Type "text/html; charset=utf-8"
+		respond `<html><body style="background:#0f172a;color:#fff;font-family:sans-serif;text-align:center;padding-top:20vh;"><h2>Sessão encerrada com sucesso.</h2><p><a href="/" style="color:#38bdf8;font-size:18px;">Clique aqui para entrar com outro usuário</a></p></body></html>` 401
+	}
+	handle {
+		import auth_todos
+		reverse_proxy homepage:3000
+	}
 }
 
 # 2. FileBrowser Quantum (Porta 8334)

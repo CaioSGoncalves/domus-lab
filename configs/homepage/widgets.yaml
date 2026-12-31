@@ -1,0 +1,16 @@
+- resources:
+    cpu: true
+    memory: true
+    disk:
+      - /
+      - /mnt/dados1
+    cputemp: true
+    uptime: true
+
+- openmeteo:
+    label: Ipatinga
+    latitude: -19.4683
+    longitude: -42.5367
+    timezone: America/Sao_Paulo
+    units: metric
+    cache: 15

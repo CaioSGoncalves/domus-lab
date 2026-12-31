@@ -8,8 +8,8 @@ services:
       - /opt/homelab:/opt/homelab
       - /mnt/dados1:/mnt/dados1
     command: >
-      sh -c "mkdir -p /opt/homelab/filebrowser &&
-      chown -R ${PUID}:${PGID} /opt/homelab/filebrowser /mnt/dados1"
+      sh -c "mkdir -p /opt/homelab/filebrowser /opt/homelab/configs/homepage &&
+      chown -R ${PUID}:${PGID} /opt/homelab/filebrowser /opt/homelab/configs/homepage /mnt/dados1"
     restart: "no"
 
   # 1. Proxy Reverso Multi-IP com Basic Auth Unificado
@@ -93,16 +93,17 @@ services:
       - /mnt/dados1/downloads/metube:/downloads
     restart: unless-stopped
 
-  # 6. Home - Página Inicial Visual (Homarr - Acessível via Caddy :80)
-  homarr:
-    image: ghcr.io/ajnart/homarr:0.16.1
-    container_name: homarr
+  # 6. Home - Página Inicial (Acessível via Caddy :80)
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
     depends_on: *init
+    environment:
+      - HOMEPAGE_ALLOWED_HOSTS=192.168.15.200
     volumes:
+      - /opt/homelab/configs/homepage:/app/config
+      - /mnt/dados1:/mnt/dados1:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /opt/homelab/homarr/configs:/app/data/configs
-      - /opt/homelab/homarr/icons:/app/public/icons
-      - /opt/homelab/homarr/data:/data
     restart: unless-stopped
 
   # 7. Cliente Web para os dados HDD/Samba (Acessível via Caddy :8334)

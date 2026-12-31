@@ -1,0 +1,33 @@
+- Uso Diário:
+    - Arquivos:
+        icon: filebrowser.png
+        href: http://192.168.15.200:8334
+        description: Pastas, downloads e backups
+        ping: http://filebrowser:80
+    - MeTube:
+        icon: metube.png
+        href: http://192.168.15.200:8082
+        description: Baixar vídeos e áudios do YouTube
+        ping: http://metube:8081
+    - Stirling-PDF:
+        icon: stirling-pdf.png
+        href: http://192.168.15.200:8081
+        description: Juntar, dividir e converter PDFs
+        ping: http://stirling-pdf:8080
+    - Firefox Isolado:
+        icon: firefox.png
+        href: http://192.168.15.200:5800
+        description: Navegador remoto com download no HD
+        ping: http://firefox:5800
+
+- Operação & Infra:
+    - Backup HD Externo:
+        icon: olivetin.png
+        href: http://192.168.15.200:1337
+        description: Sincronizar e ejetar HD da família
+        ping: http://olivetin:1337
+    - Syncthing:
+        icon: syncthing.png
+        href: http://192.168.15.200:8384
+        description: Replicação automática entre servidores
+        ping: http://syncthing:8384
