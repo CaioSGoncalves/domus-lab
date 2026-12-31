@@ -1,86 +1,62 @@
-# 1. Tela de Login Único (SSO)
-http://auth.domus.lan {
-	reverse_proxy tinyauth:3000
+(auth_todos) {
+	basic_auth {
+		admin JDJhJDE0JFdneTZ0Q0lYbml0Y2Q1bW0waThla09qb2lpTTZkWUhCT1JwVU5oR3NNMDVnL1FCMFJVenY2
+		familia JDJhJDE0JFpnVmF3SU5UY3BZcW9QckFkek5GSHUvb1lvYjRaMk9nUUxiajN5YWJwbjlOTUttYi5OWFl1
+		visita JDJhJDE0JFRDS0w5OFNDd2V5bjBwWXI2WEpGTWVuUS95N2ZlcVJab1pZS0JUUGlXNlJRdE9WSy9qYW1L
+	}
 }
 
-# 2. Painel Principal (Homarr) - Acessível para admin, user e guest
-http://domus.lan {
-	forward_auth tinyauth:3000 {
-		uri /api/auth/caddy
-		copy_headers Remote-User
+(auth_familia) {
+	basic_auth {
+		admin JDJhJDE0JFdneTZ0Q0lYbml0Y2Q1bW0waThla09qb2lpTTZkWUhCT1JwVU5oR3NNMDVnL1FCMFJVenY2
+		familia JDJhJDE0JFpnVmF3SU5UY3BZcW9QckFkek5GSHUvb1lvYjRaMk9nUUxiajN5YWJwbjlOTUttYi5OWFl1
 	}
+}
+
+(auth_admin) {
+	basic_auth {
+		admin JDJhJDE0JFdneTZ0Q0lYbml0Y2Q1bW0waThla09qb2lpTTZkWUhCT1JwVU5oR3NNMDVnL1FCMFJVenY2
+	}
+}
+
+# 1. Homarr (Painel Principal - Porta 80)
+:80 {
+	import auth_todos
 	reverse_proxy homarr:7575
 }
 
-# 3. FileBrowser Quantum - Apenas admin e user
-http://arquivos.domus.lan {
-	forward_auth tinyauth:3000 {
-		uri /api/auth/caddy
-		copy_headers Remote-User
-	}
-	@negado not header Remote-User admin familia
-	respond @negado "Acesso negado para o seu perfil." 403
+# 2. FileBrowser Quantum (Porta 8334)
+:8334 {
+	import auth_familia
 	reverse_proxy filebrowser:80
 }
 
-# 4. MeTube - admin, user e guest
-http://metube.domus.lan {
-	forward_auth tinyauth:3000 {
-		uri /api/auth/caddy
-		copy_headers Remote-User
-	}
+# 3. MeTube (Porta 8082)
+:8082 {
+	import auth_todos
 	reverse_proxy metube:8081
 }
 
-# 5. Stirling-PDF
-http://pdf.domus.lan {
-	forward_auth tinyauth:3000 {
-		uri /api/auth/caddy
-		copy_headers Remote-User
-	}
+# 4. Stirling-PDF (Porta 8081)
+:8081 {
+	import auth_todos
 	reverse_proxy stirling-pdf:8080
 }
 
-# 6. Firefox Isolado
-http://firefox.domus.lan {
-	forward_auth tinyauth:3000 {
-		uri /api/auth/caddy
-		copy_headers Remote-User
-	}
-	@negado not header Remote-User admin familia
-	respond @negado "Acesso negado para o seu perfil." 403
+# 5. Firefox Isolado (Porta 5800)
+:5800 {
+	import auth_familia
 	reverse_proxy firefox:5800
 }
 
-# 7. Operação (OliveTin)
-http://operacao.domus.lan {
-	forward_auth tinyauth:3000 {
-		uri /api/auth/caddy
-		copy_headers Remote-User
-	}
-	@negado not header Remote-User admin familia
-	respond @negado "Acesso negado para o seu perfil." 403
+# 6. OliveTin / Operação (Porta 1337)
+:1337 {
+	import auth_familia
 	reverse_proxy olivetin:1337
 }
 
-# 8. Syncthing
-http://sync.domus.lan {
-	forward_auth tinyauth:3000 {
-		uri /api/auth/caddy
-		copy_headers Remote-User
-	}
-	@negado not header Remote-User admin
-	respond @negado "Acesso negado: exclusivo para administrador." 403
+# 7. Syncthing (Porta 8384)
+:8384 {
+	import auth_admin
 	reverse_proxy syncthing:8384
-}
-
-# 9. Painel DNS (AdGuard Home)
-http://dns.domus.lan {
-	forward_auth tinyauth:3000 {
-		uri /api/auth/caddy
-		copy_headers Remote-User
-	}
-	@negado not header Remote-User admin
-	respond @negado "Acesso negado: exclusivo para administrador." 403
-	reverse_proxy adguardhome:3000
 }
